@@ -51,6 +51,8 @@ Two things can still put a game somewhere other than where you left off. A **Res
    | NextUI v6.15.0 | `Easier Saving (NextUI).zip` | `tg5040` (TrimUI Smart Pro / Brick), `tg5050`, `h700` (Anbernic) |
    | MinUI v20251127-1 | `Easier Saving (MinUI).zip` | `miyoomini`, `rg35xx`, `rg35xxplus`, `my355`, `tg5040`, `zero28`, `rgb30`, `m17`, `gkdpixel`, `my282`, `magicmini`, `trimuismart` (TrimUI Model S) |
 
+   **Tested on:** Anbernic RG SP (NextUI `h700`). Other devices are built from the same source but haven't been confirmed yet. Reports are welcome.
+
 2. Extract it to the root of your SD card. This adds `Tools/<platform>/Easier Saving.pak`.
 3. On the device, open **Tools → Easier Saving**, set the options, then press **B** to save.
 
@@ -88,7 +90,7 @@ Settings are stored in `.userdata/shared/.easiersaving/settings.txt`, and the lo
 ./scripts/build.sh minui-miyoomini
 ```
 
-The build needs `git` and `docker` (or `podman`). For each target it clones the repository and tag listed in `sources.txt` and applies that OS's patch. NextUI targets compile inside the official `ghcr.io/loveretro/<platform>-toolchain` images. MinUI targets first build their toolchain image from [`shauninman/union-<platform>-toolchain`](https://github.com/shauninman/union-miyoomini-toolchain). The output is `dist/Easier Saving (NextUI).zip` and/or `dist/Easier Saving (MinUI).zip`. The GitHub Actions workflow runs the same script, with NextUI on arm64 runners and MinUI on x86_64.
+The build needs `git` and `docker` (or `podman`). For each target it clones the repository and tag listed in `sources.txt` and applies that OS's patch. NextUI targets compile inside the official `ghcr.io/loveretro/<platform>-toolchain` images. MinUI targets first build their toolchain image from [`shauninman/union-<platform>-toolchain`](https://github.com/shauninman/union-miyoomini-toolchain). The output is `dist/Easier Saving (NextUI).zip` and/or `dist/Easier Saving (MinUI).zip`. The GitHub Actions workflow runs the same script, with NextUI on arm64 runners and MinUI on x86_64 (plus arm64 for a few). A release publishes the NextUI files as soon as they are built, and the MinUI files are added to it when their slower builds finish.
 
 Pushing a `v*` tag (eg. `v1.2.0`), or running the **Build** workflow by hand with a version in its *release* field, publishes a release, and that release is what installed paks update to. Besides the two zips it carries `easier-saving-<os>-<platform>.tar.gz` and `latest.txt`, which `update.sh` on the device reads. Set `PAK_VERSION` to give a local build a version.
 
