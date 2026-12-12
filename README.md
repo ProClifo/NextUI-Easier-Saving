@@ -8,7 +8,7 @@ A tool pak for [NextUI](https://github.com/LoveRetro/NextUI) and [MinUI](https:/
 | **Save & Quit** | Quit becomes Save & Quit. It saves to the current save state slot, then quits. |
 | **Quicksave to Slot** | The quicksave made when the device sleeps or powers off mid-game goes to the current save state slot, not NextUI's hidden quicksave slot. Auto-resume on the next boot loads that slot. |
 | **Always Resume** | In the game list, A resumes a game that has a save state, the same as X. This includes games stored as `.cue`/`.m3u` folders. Games without a save state still start with A. |
-| **Reset in In-Game Menu** | Adds Reset to the in-game menu. It asks "Are you sure you want to reset?" first, with **No** selected, so a stray press can't wipe your progress. |
+| **Reset in In-Game Menu** | Adds Reset to the in-game menu. It asks "Are you sure you want to reset?" first, with **No** selected, so a stray press can't wipe your progress. In simple mode, where Options is already Reset, that Reset asks first instead. |
 | **Low Battery Save** | While you play on battery, saves to the current slot when the battery reaches 10% and again at 5%, then every 2 minutes until you plug in. A notice ("Low Battery - Saved to Slot N") shows each time. |
 | **Save Interval** | While you play, saves to the current slot every 10 seconds, 30 seconds, 1, 2, 5, 10 or 30 minutes, or 1 hour. Off by default. Time in the in-game menu doesn't count, and these saves are silent. Short intervals can cause a brief stutter on systems with large save states. |
 
