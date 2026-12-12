@@ -59,6 +59,8 @@ static int ES_loaded = 0;
 static inline void ES_load(void) {
 	ES_loaded = 1;
 	memset(ES_values, 0, sizeof(ES_values));
+	// defaults for options settings.txt doesn't have yet
+	if (!strcmp(PLATFORM, "trimuismart")) ES_values[ES_SAVE_INTERVAL] = 4; // 2 minutes
 
 	FILE* file = fopen(ES_SETTINGS_PATH, "r");
 	if (!file) return;
