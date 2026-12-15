@@ -82,6 +82,7 @@ Settings are stored in `.userdata/shared/.easiersaving/settings.txt`, and the lo
 
 - **Low Battery Save** saves once the battery reaches its lowest reading, then every 2 minutes until charging. MinUI only reports the charge in rough steps, so there's no separate 10% and 5% save, and no on-screen notice, since MinUI has no notifications.
 - There's no RetroAchievements in MinUI, so nothing is skipped for Hardcore mode.
+- **Pico-8 (fake08)**: Reset, from the in-game menu or the Reset Game shortcut, loads the cart again. fake08's own reset can't find the cart when MinUI loads it, and drops to an empty cart browser. Pico-8's own pause menu "Reset cart" still does that, since it never goes through MinUI.
 
 ## Building
 
