@@ -13,6 +13,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
 #include "defines.h"
 
 #define ES_DIR SHARED_USERDATA_PATH "/.easiersaving"
@@ -59,6 +61,8 @@ static int ES_loaded = 0;
 static inline void ES_load(void) {
 	ES_loaded = 1;
 	memset(ES_values, 0, sizeof(ES_values));
+	// defaults for options settings.txt doesn't have yet
+	if (!strcmp(PLATFORM, "trimuismart")) ES_values[ES_SAVE_INTERVAL] = 4; // 2 minutes
 
 	FILE* file = fopen(ES_SETTINGS_PATH, "r");
 	if (!file) return;
@@ -95,6 +99,23 @@ static inline int ES_save(void) {
 		fprintf(file, "%s=%i\n", ES_keys[i], ES_get(i));
 	}
 	fclose(file);
+	return 1;
+}
+
+// Saves are written to <path>.tmp, then put in place with this: the new file
+// goes onto the card first, then replaces the old one in a single rename. A
+// power cut (eg. the TrimUI Smart's hard power switch) at any point leaves the
+// old save or the new one, never a half-written one.
+static inline int ES_commitFile(const char* tmp_path, const char* path) {
+	int fd = open(tmp_path, O_RDONLY);
+	if (fd<0) return 0;
+	fsync(fd);
+	close(fd);
+	if (rename(tmp_path, path)) {
+		unlink(tmp_path);
+		return 0;
+	}
+	sync();
 	return 1;
 }
 

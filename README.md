@@ -8,9 +8,9 @@ A tool pak for [NextUI](https://github.com/LoveRetro/NextUI) and [MinUI](https:/
 | **Save & Quit** | Quit becomes Save & Quit. It saves to the current save state slot, then quits. |
 | **Quicksave to Slot** | The quicksave made when the device sleeps or powers off mid-game goes to the current save state slot, not NextUI's hidden quicksave slot. Auto-resume on the next boot loads that slot. |
 | **Always Resume** | In the game list, A resumes a game that has a save state, the same as X. This includes games stored as `.cue`/`.m3u` folders. Games without a save state still start with A. |
-| **Reset in In-Game Menu** | Adds Reset to the in-game menu. It asks "Are you sure you want to reset?" first, with **No** selected, so a stray press can't wipe your progress. |
+| **Reset in In-Game Menu** | Adds Reset to the in-game menu. It asks "Are you sure you want to reset?" first, with **No** selected, so a stray press can't wipe your progress. In simple mode, where Options is already Reset, that Reset asks first instead. |
 | **Low Battery Save** | While you play on battery, saves to the current slot when the battery reaches 10% and again at 5%, then every 2 minutes until you plug in. A notice ("Low Battery - Saved to Slot N") shows each time. |
-| **Save Interval** | While you play, saves to the current slot every 10 seconds, 30 seconds, 1, 2, 5, 10 or 30 minutes, or 1 hour. Off by default. Time in the in-game menu doesn't count, and these saves are silent. Short intervals can cause a brief stutter on systems with large save states. |
+| **Save Interval** | While you play, saves to the current slot every 10 seconds, 30 seconds, 1, 2, 5, 10 or 30 minutes, or 1 hour. Off by default, except on the TrimUI Smart (`trimuismart`), where it's 2 minutes. Time in the in-game menu doesn't count, and these saves are silent. Short intervals can cause a brief stutter on systems with large save states. |
 
 With all options on, the in-game menu is **Continue / Options / Reset / Save & Quit**. Each game then has one save that is always kept up to date, and every way of opening the game picks up where you left off. The only way to start over is **Reset** in the in-game menu.
 
@@ -49,7 +49,7 @@ Two things can still put a game somewhere other than where you left off. A **Res
    | OS | Download | Devices |
    |---|---|---|
    | NextUI v6.15.0 | `Easier Saving (NextUI).zip` | `tg5040` (TrimUI Smart Pro / Brick), `tg5050`, `h700` (Anbernic) |
-   | MinUI v20251127-1 | `Easier Saving (MinUI).zip` | `miyoomini`, `rg35xx`, `rg35xxplus`, `my355`, `tg5040`, `zero28`, `rgb30`, `m17`, `gkdpixel`, `my282`, `magicmini`. Not `trimuismart` (TrimUI Model S): its toolchain can no longer be set up. |
+   | MinUI v20251127-1 | `Easier Saving (MinUI).zip` | `miyoomini`, `rg35xx`, `rg35xxplus`, `my355`, `tg5040`, `zero28`, `rgb30`, `m17`, `gkdpixel`, `my282`, `magicmini`, `trimuismart` (TrimUI Model S) |
 
    **Tested on:** Anbernic RG SP (NextUI `h700`). Other devices are built from the same source but haven't been confirmed yet. Reports are welcome.
 
@@ -71,8 +71,10 @@ Opening the pak checks GitHub for a newer release in the background ("Checking f
 Changing the in-game menu needs a modified `minarch.elf`, and changing the game list needs a modified launcher (`nextui.elf` or `minui.elf`). This pak includes both, built from the OS's own source with [`patches/nextui.patch`](patches/nextui.patch) or [`patches/minui.patch`](patches/minui.patch) applied.
 
 - **Nothing in `.system` is overwritten.** The patched binaries are bind-mounted over the stock ones, and redone on every boot. On NextUI that's a boot hook (`.userdata/<platform>/.hooks/boot.d/easier-saving.sync.sh`). MinUI has no hooks, so the pak adds a clearly marked block to the top of `.userdata/<platform>/auto.sh`, keeping anything else you have in there.
+- **Hiding the Tools folder** (renaming it to `.Tools`) or unhiding it doesn't break the boot step, which looks for the pak in both. You can't open the pak while the folder is hidden, so rename it back to change settings.
 - **Turning the pak off** (the *Easier Saving* row) unmounts the binaries and removes the hook or `auto.sh` block, so you get the stock binaries back right away. Deleting the pak folder also gets you stock NextUI after the next reboot.
 - **Version-locked.** The binaries only work with the NextUI/MinUI release they were built from (see [`sources.txt`](sources.txt)). If you run a different release, or update NextUI before this pak is rebuilt, it falls back to the stock binaries and the settings screen shows *Needs NextUI &lt;release&gt;* (or MinUI). To skip this check at your own risk, create `.userdata/shared/.easiersaving/skip-version-check`.
+- **Saves survive power cuts.** Save states and in-game saves are written to a temporary file first, then swapped in with a single rename. Cutting the power mid-save (e.g. the TrimUI Smart's hard power switch) leaves the previous save intact instead of an empty or half-written one. This is always on.
 - With an option off, the patched binaries behave exactly like stock for that feature.
 
 Settings are stored in `.userdata/shared/.easiersaving/settings.txt`, and the log is in `.userdata/<platform>/logs/Easier Saving.txt`.
@@ -81,6 +83,7 @@ Settings are stored in `.userdata/shared/.easiersaving/settings.txt`, and the lo
 
 - **Low Battery Save** saves once the battery reaches its lowest reading, then every 2 minutes until charging. MinUI only reports the charge in rough steps, so there's no separate 10% and 5% save, and no on-screen notice, since MinUI has no notifications.
 - There's no RetroAchievements in MinUI, so nothing is skipped for Hardcore mode.
+- **Pico-8 (fake08)**: Reset, from the in-game menu or the Reset Game shortcut, loads the cart again. fake08's own reset can't find the cart when MinUI loads it, and drops to an empty cart browser. Pico-8's own pause menu "Reset cart" still does that, since it never goes through MinUI.
 
 ## Building
 

@@ -103,10 +103,19 @@ finish_update() {
 	fi
 }
 
-# the pak path can contain spaces but never a single quote (the launchers can't open those)
-boot_lines() {
-	echo "APPLY='$PAK_DIR/apply.sh'"
-	echo '[ -f "$APPLY" ] && sh "$APPLY"'
+# Where the boot step looks for the pak: its folder on the SD card with and
+# without a leading dot (Tools or .Tools), so hiding or unhiding the folder
+# doesn't break booting. Always the same order, whichever one the pak is in.
+# The pak path can contain spaces but never a single quote (the launchers can't open those)
+boot_line() {
+	rel="${PAK_DIR#"$SDCARD_PATH"/}"
+	if [ "$rel" = "$PAK_DIR" ]; then
+		# not under the SD card path, only look where it is
+		echo "for APPLY in '$PAK_DIR/apply.sh'; do [ -f \"\$APPLY\" ] && { sh \"\$APPLY\"; break; }; done"
+		return
+	fi
+	rel="${rel#.}"
+	echo "for APPLY in '$SDCARD_PATH/$rel/apply.sh' '$SDCARD_PATH/.$rel/apply.sh'; do [ -f \"\$APPLY\" ] && { sh \"\$APPLY\"; break; }; done"
 }
 
 remove_auto_block() {
@@ -117,8 +126,9 @@ remove_auto_block() {
 
 install_boot() {
 	if [ "$OS" = "minui" ]; then
-		# already there (this also runs from auto.sh itself at boot)
-		[ -f "$AUTO_PATH" ] && grep -qF "APPLY='$PAK_DIR/apply.sh'" "$AUTO_PATH" && return 0
+		# already there (this also runs from auto.sh itself at boot), the same
+		# line whether the pak is in Tools or .Tools
+		[ -f "$AUTO_PATH" ] && grep -qxF "$(boot_line)" "$AUTO_PATH" && return 0
 		# right after the shebang, so it runs even if the rest of auto.sh exits early
 		remove_auto_block
 		tmp="$AUTO_PATH.tmp"
@@ -129,7 +139,7 @@ install_boot() {
 				echo "#!/bin/sh"
 			fi
 			echo "$AUTO_START (added by Easier Saving.pak, switch it off in the pak to remove)"
-			boot_lines
+			boot_line
 			echo "$AUTO_END"
 			if [ -f "$AUTO_PATH" ]; then
 				if head -n 1 "$AUTO_PATH" | grep -q '^#!'; then tail -n +2 "$AUTO_PATH"; else cat "$AUTO_PATH"; fi
@@ -141,7 +151,7 @@ install_boot() {
 		{
 			echo "#!/bin/sh"
 			echo "# installed by Easier Saving.pak, remove the pak or switch it off to uninstall"
-			boot_lines
+			boot_line
 		} > "$HOOK_PATH"
 		chmod +x "$HOOK_PATH"
 	fi
