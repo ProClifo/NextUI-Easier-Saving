@@ -74,6 +74,7 @@ Changing the in-game menu needs a modified `minarch.elf`, and changing the game 
 - **Hiding the Tools folder** (renaming it to `.Tools`) or unhiding it doesn't break the boot step, which looks for the pak in both. You can't open the pak while the folder is hidden, so rename it back to change settings.
 - **Turning the pak off** (the *Easier Saving* row) unmounts the binaries and removes the hook or `auto.sh` block, so you get the stock binaries back right away. Deleting the pak folder also gets you stock NextUI after the next reboot.
 - **Version-locked.** The binaries only work with the NextUI/MinUI release they were built from (see [`sources.txt`](sources.txt)). If you run a different release, or update NextUI before this pak is rebuilt, it falls back to the stock binaries and the settings screen shows *Needs NextUI &lt;release&gt;* (or MinUI). To skip this check at your own risk, create `.userdata/shared/.easiersaving/skip-version-check`.
+- **Saves survive power cuts.** Save states and in-game saves are written to a temporary file first, then swapped in with a single rename. Cutting the power mid-save (e.g. the TrimUI Smart's hard power switch) leaves the previous save intact instead of an empty or half-written one. This is always on.
 - With an option off, the patched binaries behave exactly like stock for that feature.
 
 Settings are stored in `.userdata/shared/.easiersaving/settings.txt`, and the log is in `.userdata/<platform>/logs/Easier Saving.txt`.

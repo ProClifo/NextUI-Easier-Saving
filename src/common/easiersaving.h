@@ -13,6 +13,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
 #include "defines.h"
 
 #define ES_DIR SHARED_USERDATA_PATH "/.easiersaving"
@@ -97,6 +99,23 @@ static inline int ES_save(void) {
 		fprintf(file, "%s=%i\n", ES_keys[i], ES_get(i));
 	}
 	fclose(file);
+	return 1;
+}
+
+// Saves are written to <path>.tmp, then put in place with this: the new file
+// goes onto the card first, then replaces the old one in a single rename. A
+// power cut (eg. the TrimUI Smart's hard power switch) at any point leaves the
+// old save or the new one, never a half-written one.
+static inline int ES_commitFile(const char* tmp_path, const char* path) {
+	int fd = open(tmp_path, O_RDONLY);
+	if (fd<0) return 0;
+	fsync(fd);
+	close(fd);
+	if (rename(tmp_path, path)) {
+		unlink(tmp_path);
+		return 0;
+	}
+	sync();
 	return 1;
 }
 

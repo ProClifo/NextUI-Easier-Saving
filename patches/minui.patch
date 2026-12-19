@@ -1,5 +1,5 @@
 diff --git a/workspace/all/minarch/minarch.c b/workspace/all/minarch/minarch.c
-index 071ee0b..21428d4 100644
+index 071ee0b..1faaf8f 100644
 --- a/workspace/all/minarch/minarch.c
 +++ b/workspace/all/minarch/minarch.c
 @@ -18,6 +18,7 @@
@@ -19,7 +19,78 @@ index 071ee0b..21428d4 100644
  
  enum {
  	SCALE_NATIVE,
-@@ -573,11 +576,16 @@ static void State_autosave(void) {
+@@ -411,8 +414,10 @@ static void SRAM_write(void) {
+ 	char filename[MAX_PATH];
+ 	SRAM_getPath(filename);
+ 	printf("sav path (write): %s\n", filename);
++	char tmp_path[MAX_PATH+8];
++	sprintf(tmp_path, "%s.tmp", filename);
+ 		
+-	FILE *sram_file = fopen(filename, "w");
++	FILE *sram_file = fopen(tmp_path, "w");
+ 	if (!sram_file) {
+ 		LOG_error("Error opening SRAM file: %s\n", strerror(errno));
+ 		return;
+@@ -420,11 +425,15 @@ static void SRAM_write(void) {
+ 
+ 	void *sram = core.get_memory_data(RETRO_MEMORY_SAVE_RAM);
+ 
+-	if (!sram || sram_size != fwrite(sram, 1, sram_size, sram_file)) {
++	int written = sram && sram_size == fwrite(sram, 1, sram_size, sram_file);
++	if (!written) {
+ 		LOG_error("Error writing SRAM data to file\n");
+ 	}
+ 
+-	fclose(sram_file);
++	if (fclose(sram_file)) written = 0;
++
++	if (written) ES_commitFile(tmp_path, filename);
++	else unlink(tmp_path);
+ 
+ 	sync();
+ }
+@@ -533,16 +542,20 @@ static void State_write(void) { // from picoarch
+ 	int was_ff = fast_forward;
+ 	fast_forward = 0;
+ 
++	FILE *state_file = NULL;
++	int written = 0;
++	char filename[MAX_PATH];
++	State_getPath(filename);
++	char tmp_path[MAX_PATH+8];
++	sprintf(tmp_path, "%s.tmp", filename);
++
+ 	void *state = calloc(1, state_size);
+ 	if (!state) {
+ 		LOG_error("Couldn't allocate memory for state\n");
+ 		goto error;
+ 	}
+ 
+-	char filename[MAX_PATH];
+-	State_getPath(filename);
+-	
+-	FILE *state_file = fopen(filename, "w");
++	state_file = fopen(tmp_path, "w");
+ 	if (!state_file) {
+ 		LOG_error("Error opening state file: %s (%s)\n", filename, strerror(errno));
+ 		goto error;
+@@ -557,10 +570,14 @@ static void State_write(void) { // from picoarch
+ 		LOG_error("Error writing state data to file: %s (%s)\n", filename, strerror(errno));
+ 		goto error;
+ 	}
++	written = 1;
+ 
+ error:
+ 	if (state) free(state);
+-	if (state_file) fclose(state_file);
++	if (state_file && fclose(state_file)) written = 0;
++	// a failed write leaves the previous save alone
++	if (written) ES_commitFile(tmp_path, filename);
++	else unlink(tmp_path);
+ 
+ 	sync();
+ 	
+@@ -573,11 +590,16 @@ static void State_autosave(void) {
  	state_slot = last_state_slot;
  }
  static void State_resume(void) {
@@ -36,7 +107,7 @@ index 071ee0b..21428d4 100644
  	State_read();
  	state_slot = last_state_slot;
  }
-@@ -1633,6 +1641,8 @@ static void Menu_afterSleep(void);
+@@ -1633,6 +1655,8 @@ static void Menu_afterSleep(void);
  
  static void Menu_saveState(void);
  static void Menu_loadState(void);
@@ -45,7 +116,7 @@ index 071ee0b..21428d4 100644
  
  static int setFastForward(int enable) {
  	if (!fast_forward && enable && thread_video) {
-@@ -1656,6 +1666,8 @@ static void input_poll_callback(void) {
+@@ -1656,6 +1680,8 @@ static void input_poll_callback(void) {
  
  	int show_setting = 0;
  	PWR_update(NULL, &show_setting, Menu_beforeSleep, Menu_afterSleep);
@@ -54,7 +125,7 @@ index 071ee0b..21428d4 100644
  
  	// I _think_ this can stay as is...
  	if (PAD_justPressed(BTN_MENU)) {
-@@ -1709,7 +1721,7 @@ static void input_poll_callback(void) {
+@@ -1709,7 +1735,7 @@ static void input_poll_callback(void) {
  				switch (i) {
  					case SHORTCUT_SAVE_STATE: Menu_saveState(); break;
  					case SHORTCUT_LOAD_STATE: Menu_loadState(); break;
@@ -63,7 +134,7 @@ index 071ee0b..21428d4 100644
  					case SHORTCUT_SAVE_QUIT:
  						Menu_saveState();
  						quit = 1;
-@@ -2987,6 +2999,34 @@ void Core_load(void) {
+@@ -2987,6 +3013,34 @@ void Core_load(void) {
  void Core_reset(void) {
  	core.reset();
  }
@@ -98,7 +169,7 @@ index 071ee0b..21428d4 100644
  void Core_unload(void) {
  	SND_quit();
  }
-@@ -3005,7 +3045,7 @@ void Core_close(void) {
+@@ -3005,7 +3059,7 @@ void Core_close(void) {
  
  ///////////////////////////////////////
  
@@ -107,7 +178,7 @@ index 071ee0b..21428d4 100644
  #define MENU_SLOT_COUNT 8
  
  enum {
-@@ -3013,6 +3053,7 @@ enum {
+@@ -3013,6 +3067,7 @@ enum {
  	ITEM_SAVE,
  	ITEM_LOAD,
  	ITEM_OPTS,
@@ -115,7 +186,7 @@ index 071ee0b..21428d4 100644
  	ITEM_QUIT,
  };
  
-@@ -3031,6 +3072,8 @@ static struct {
+@@ -3031,6 +3086,8 @@ static struct {
  	SDL_Surface* bitmap;
  	SDL_Surface* overlay;
  	char* items[MENU_ITEM_COUNT];
@@ -124,7 +195,7 @@ index 071ee0b..21428d4 100644
  	char* disc_paths[9]; // up to 9 paths, Arc the Lad Collection is 7 discs
  	char minui_dir[256];
  	char slot_path[256];
-@@ -3054,6 +3097,7 @@ static struct {
+@@ -3054,6 +3111,7 @@ static struct {
  		[ITEM_SAVE] = "Save",
  		[ITEM_LOAD] = "Load",
  		[ITEM_OPTS] = "Options",
@@ -132,7 +203,7 @@ index 071ee0b..21428d4 100644
  		[ITEM_QUIT] = "Quit",
  	}
  };
-@@ -3071,6 +3115,15 @@ void Menu_init(void) {
+@@ -3071,6 +3129,15 @@ void Menu_init(void) {
  	sprintf(menu.slot_path, "%s/%s.txt", menu.minui_dir, game.name);
  	
  	if (simple_mode) menu.items[ITEM_OPTS] = "Reset";
@@ -148,7 +219,7 @@ index 071ee0b..21428d4 100644
  	
  	if (game.m3u_path[0]) {
  		char* tmp;
-@@ -3113,13 +3166,19 @@ void Menu_beforeSleep(void) {
+@@ -3113,13 +3180,19 @@ void Menu_beforeSleep(void) {
  	// LOG_info("beforeSleep\n");
  	SRAM_write();
  	RTC_write();
@@ -169,7 +240,7 @@ index 071ee0b..21428d4 100644
  	setOverclock(overclock);
  }
  
-@@ -4181,6 +4240,50 @@ static void Menu_loadState(void) {
+@@ -4181,6 +4254,50 @@ static void Menu_loadState(void) {
  	}
  }
  
@@ -220,7 +291,7 @@ index 071ee0b..21428d4 100644
  static char* getAlias(char* path, char* alias) {
  	// LOG_info("alias path: %s\n", path);
  	char* tmp;
-@@ -4269,7 +4372,8 @@ static void Menu_loop(void) {
+@@ -4269,7 +4386,8 @@ static void Menu_loop(void) {
  		sprintf(disc_name, "Disc %i", menu.disc+1);
  	}
  		
@@ -230,7 +301,7 @@ index 071ee0b..21428d4 100644
  	Menu_initState();
  	
  	int status = STATUS_CONT; // TODO: no longer used?
-@@ -4277,6 +4381,8 @@ static void Menu_loop(void) {
+@@ -4277,6 +4395,8 @@ static void Menu_loop(void) {
  	int dirty = 1;
  	int ignore_menu = 0;
  	int menu_start = 0;
@@ -239,7 +310,7 @@ index 071ee0b..21428d4 100644
  	
  	SDL_Surface* preview = SDL_CreateRGBSurface(SDL_SWSURFACE,DEVICE_WIDTH/2,DEVICE_HEIGHT/2,FIXED_DEPTH,RGBA_MASK_565); // TODO: retain until changed?
  	
-@@ -4286,53 +4392,80 @@ static void Menu_loop(void) {
+@@ -4286,53 +4406,80 @@ static void Menu_loop(void) {
  
  		PAD_poll();
  		
@@ -330,7 +401,7 @@ index 071ee0b..21428d4 100644
  				case ITEM_CONT:
  				if (menu.total_discs && rom_disc!=menu.disc) {
  						status = STATUS_DISC;
-@@ -4358,8 +4491,14 @@ static void Menu_loop(void) {
+@@ -4358,8 +4505,14 @@ static void Menu_loop(void) {
  				}
  				break;
  				case ITEM_OPTS: {
@@ -347,7 +418,7 @@ index 071ee0b..21428d4 100644
  						status = STATUS_RESET;
  						show_menu = 0;
  					}
-@@ -4381,7 +4520,13 @@ static void Menu_loop(void) {
+@@ -4381,7 +4534,13 @@ static void Menu_loop(void) {
  					}
  				}
  				break;
@@ -361,7 +432,7 @@ index 071ee0b..21428d4 100644
  					status = STATUS_QUIT;
  					show_menu = 0;
  					quit = 1; // TODO: tmp?
-@@ -4430,14 +4575,18 @@ static void Menu_loop(void) {
+@@ -4430,14 +4589,18 @@ static void Menu_loop(void) {
  			GFX_blitButtonGroup((char*[]){ "B","BACK", "A","OKAY", NULL }, 1, screen, 1);
  			
  			// list
@@ -384,7 +455,7 @@ index 071ee0b..21428d4 100644
  						GFX_blitPill(ASSET_DARK_GRAY_PILL, screen, &(SDL_Rect){
  							SCALE1(PADDING),
  							SCALE1(oy + PADDING),
-@@ -4452,13 +4601,13 @@ static void Menu_loop(void) {
+@@ -4452,13 +4615,13 @@ static void Menu_loop(void) {
  						SDL_FreeSurface(text);
  					}
  					
@@ -400,7 +471,7 @@ index 071ee0b..21428d4 100644
  						ow,
  						SCALE1(PILL_SIZE)
  					});
-@@ -4466,25 +4615,25 @@ static void Menu_loop(void) {
+@@ -4466,25 +4629,25 @@ static void Menu_loop(void) {
  				}
  				else {
  					// shadow
@@ -431,7 +502,7 @@ index 071ee0b..21428d4 100644
  				#define WINDOW_RADIUS 4 // TODO: this logic belongs in blitRect?
  				#define PAGINATION_HEIGHT 6
  				// unscaled
-@@ -4528,6 +4677,43 @@ static void Menu_loop(void) {
+@@ -4528,6 +4691,43 @@ static void Menu_loop(void) {
  					else GFX_blitAsset(ASSET_DOT, NULL, screen, &(SDL_Rect){ox+SCALE1(i*15)+4,oy+SCALE1(2)});
  				}
  			}
@@ -475,7 +546,7 @@ index 071ee0b..21428d4 100644
  	
  			GFX_flip(screen);
  			dirty = 0;
-@@ -4567,6 +4753,7 @@ static void Menu_loop(void) {
+@@ -4567,6 +4767,7 @@ static void Menu_loop(void) {
  	
  	SDL_FreeSurface(menu.bitmap);
  	menu.bitmap = NULL;
@@ -483,7 +554,7 @@ index 071ee0b..21428d4 100644
  	SDL_FreeSurface(backing);
  	PWR_disableAutosleep();
  }
-@@ -4658,6 +4845,7 @@ static void* coreThread(void *arg) {
+@@ -4658,6 +4859,7 @@ static void* coreThread(void *arg) {
  		
  		if (run) {
  			core.run();
@@ -491,7 +562,7 @@ index 071ee0b..21428d4 100644
  			limitFF();
  			trackFPS();
  		}
-@@ -4752,6 +4940,7 @@ int main(int argc , char* argv[]) {
+@@ -4752,6 +4954,7 @@ int main(int argc , char* argv[]) {
  		
  		if (!thread_video) {
  			core.run();
