@@ -42,6 +42,18 @@ Two things can still put a game somewhere other than where you left off. A **Res
 
 > "Current save state slot" means the slot shown in the Save/Load slot picker. It is slot 1 unless you pick another one. If Save & Load are hidden, it stays on whichever slot you used last.
 
+## Screenshots
+
+| | TrimUI Smart (MinUI) | Miyoo Mini Plus (MinUI) | TrimUI Brick (NextUI) |
+|---|---|---|---|
+| **Settings** | <img src="screenshots/trimui-smart-minui/01-settings.png" width="240" alt="Settings on the TrimUI Smart (MinUI)"> | <img src="screenshots/miyoo-mini-plus-minui/01-settings.png" width="240" alt="Settings on the Miyoo Mini Plus (MinUI)"> | <img src="screenshots/trimui-brick-nextui/01-settings.png" width="240" alt="Settings on the TrimUI Brick (NextUI)"> |
+| **Game list (A resumes)** | <img src="screenshots/trimui-smart-minui/10-game-list-resume.png" width="240" alt="Game list (A resumes) on the TrimUI Smart (MinUI)"> | <img src="screenshots/miyoo-mini-plus-minui/10-game-list-resume.png" width="240" alt="Game list (A resumes) on the Miyoo Mini Plus (MinUI)"> | <img src="screenshots/trimui-brick-nextui/10-game-list-resume.png" width="240" alt="Game list (A resumes) on the TrimUI Brick (NextUI)"> |
+| **In-game menu** | <img src="screenshots/trimui-smart-minui/20-menu.png" width="240" alt="In-game menu on the TrimUI Smart (MinUI)"> | <img src="screenshots/miyoo-mini-plus-minui/20-menu.png" width="240" alt="In-game menu on the Miyoo Mini Plus (MinUI)"> | <img src="screenshots/trimui-brick-nextui/20-menu.png" width="240" alt="In-game menu on the TrimUI Brick (NextUI)"> |
+| **Reset prompt** | <img src="screenshots/trimui-smart-minui/22-reset-confirm.png" width="240" alt="Reset prompt on the TrimUI Smart (MinUI)"> | <img src="screenshots/miyoo-mini-plus-minui/22-reset-confirm.png" width="240" alt="Reset prompt on the Miyoo Mini Plus (MinUI)"> | <img src="screenshots/trimui-brick-nextui/22-reset-confirm.png" width="240" alt="Reset prompt on the TrimUI Brick (NextUI)"> |
+| **Simple mode menu** | <img src="screenshots/trimui-smart-minui/24-simple-mode-menu.png" width="240" alt="Simple mode menu on the TrimUI Smart (MinUI)"> | <img src="screenshots/miyoo-mini-plus-minui/24-simple-mode-menu.png" width="240" alt="Simple mode menu on the Miyoo Mini Plus (MinUI)"> | <img src="screenshots/trimui-brick-nextui/24-simple-mode-menu.png" width="240" alt="Simple mode menu on the TrimUI Brick (NextUI)"> |
+
+All options are on in these. The game names are made up and the game behind the menu is a small test ROM. More screens are in [`screenshots/`](screenshots).
+
 ## Install
 
 1. Download the zip for your OS from the [releases](../../releases), or from the latest **Build** workflow run:
