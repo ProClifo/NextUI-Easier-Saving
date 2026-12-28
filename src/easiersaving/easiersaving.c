@@ -34,12 +34,14 @@ static void Pill_title(SDL_Surface* dst, SDL_Rect* rect)    { GFX_blitPill(ASSET
 static void Pill_row(SDL_Surface* dst, SDL_Rect* rect)      { GFX_blitPill(ASSET_OPTION, dst, rect); }
 static void Pill_selected(SDL_Surface* dst, SDL_Rect* rect) { GFX_blitPill(ASSET_BUTTON, dst, rect); }
 #define COLOR_TITLE    COLOR_WHITE
+#define OS_NAME        "MinUI"
 #define COLOR_SELECTED COLOR_BLACK
 #else
 static void Pill_title(SDL_Surface* dst, SDL_Rect* rect)    { GFX_blitPillLight(ASSET_WHITE_PILL, dst, rect); }
 static void Pill_row(SDL_Surface* dst, SDL_Rect* rect)      { GFX_blitPillLight(ASSET_BUTTON, dst, rect); }
 static void Pill_selected(SDL_Surface* dst, SDL_Rect* rect) { GFX_blitPillDark(ASSET_BUTTON, dst, rect); }
 #define COLOR_TITLE    uintToColour(THEME_COLOR6_255)
+#define OS_NAME        "NextUI"
 #define COLOR_SELECTED uintToColour(THEME_COLOR5_255)
 #endif
 
@@ -64,7 +66,7 @@ typedef struct {
 
 static Row rows[ROW_COUNT] = {
 	[ROW_UPDATE]            = {"Update Available",    "Download and install the new version.\nYour settings are kept.", -1},
-	[ROW_ENABLED]           = {"Easier Saving",       "Use the patched NextUI binaries in this pak.\nTurn off to go back to stock behavior.", -1},
+	[ROW_ENABLED]           = {"Easier Saving",       "Use the patched " OS_NAME " binaries in this pak.\nTurn off to go back to stock behavior.", -1},
 	[ROW_HIDE_SAVE_LOAD]    = {"Hide Save & Load",    "Remove Save and Load from the in-game menu.", ES_HIDE_SAVE_LOAD},
 	[ROW_SAVE_AND_QUIT]     = {"Save & Quit",         "Quit becomes Save & Quit, saving to\nthe current save state slot first.", ES_SAVE_AND_QUIT},
 	[ROW_QUICKSAVE_TO_SLOT] = {"Quicksave to Slot",   "The sleep/power off quicksave goes to the\ncurrent save state slot, not a hidden one.", ES_QUICKSAVE_TO_SLOT},
